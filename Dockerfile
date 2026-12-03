@@ -7,7 +7,7 @@ COPY RonaKopi_CRM_API_Patch/api_accounting.php /var/www/api_accounting.php
 
 # Main PHP/HTML application
 COPY RonaKopi_CRM_API_Patch/rona_kopi_patch/ /var/www/html/
-
+COPY db.php /var/www/html/db.php 
 # PHP upload/config settings needed by the KYC upload feature
 COPY php.ini /usr/local/etc/php/conf.d/rona-kopi.ini
 
