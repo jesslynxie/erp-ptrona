@@ -1,6 +1,8 @@
 FROM php:8.2-apache
 
-RUN docker-php-ext-install pdo_mysql mbstring
+run apt-get update && apt-get install -y libonig-dev \
+    && docker-php-ext-install pdo_mysql mbstring \
+    && rm -rf /var/lib/apt/lists/*
 
 # api.php expects api_accounting.php one directory above the web root.
 COPY RonaKopi_CRM_API_Patch/api_accounting.php /var/www/api_accounting.php
