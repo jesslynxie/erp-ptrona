@@ -1,0 +1,74 @@
+PANDUAN PERMANEN KYC — XAMPP WINDOWS
+===================================
+
+Masalah yang diperbaiki
+-----------------------
+API membaca secret dengan getenv('ERP_KYC_KEY') dan getenv('ERP_KYC_PEPPER').
+Pesan “Konfigurasi ERP_KYC_PEPPER belum tersedia” berarti Apache/PHP belum
+menerima variabel ERP_KYC_PEPPER. Ini bukan kesalahan NIK atau form kontak.
+
+A. Buka konfigurasi Apache
+---------------------------
+1. Buka XAMPP Control Panel dengan hak Administrator (klik kanan > Run as administrator).
+2. Pada baris Apache, klik tombol Config.
+3. Pilih Apache (httpd.conf). File yang umum adalah:
+   C:\xampp\apache\conf\httpd.conf
+4. Pastikan modul env aktif. Cari baris berikut:
+   LoadModule env_module modules/mod_env.so
+   Jika ada tanda # di awal, hapus #. Jangan menambahkan baris duplikat.
+
+B. Buat dua secret (jangan gunakan contoh/placeholder)
+-------------------------------------------------------
+Buka Command Prompt, lalu jalankan:
+
+   C:\xampp\php\php.exe -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
+   C:\xampp\php\php.exe -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+
+Perintah pertama menghasilkan ERP_KYC_KEY (base64, 32 byte).
+Perintah kedua menghasilkan ERP_KYC_PEPPER (hex, 32 byte).
+Salin hasilnya ke tempat aman. Jangan kirim melalui chat, jangan masukkan ke
+index.html/JavaScript, SQL, Git, atau file ZIP yang dibagikan.
+
+C. Daftarkan pada Apache
+------------------------
+Di bagian paling bawah httpd.conf, tambahkan dua baris berikut. Ganti
+PLACEHOLDER dengan hasil generator masing-masing (tanpa tanda < >):
+
+   SetEnv ERP_KYC_KEY "PLACEHOLDER_KEY_BASE64"
+   SetEnv ERP_KYC_PEPPER "PLACEHOLDER_PEPPER_HEX"
+
+Simpan httpd.conf. Pastikan setiap variabel hanya didefinisikan satu kali.
+Jangan menaruh secret yang sebenarnya ke dalam file contoh atau paket patch.
+
+D. Terapkan perubahan
+---------------------
+1. Di XAMPP Control Panel, klik Stop pada Apache.
+2. Klik Start lagi. Jika Apache gagal hidup, periksa log Apache dan pastikan
+   tidak ada salah ketik atau definisi ganda.
+3. Muat ulang aplikasi CRM dan coba simpan kontak kembali.
+
+E. Jika pesan masih muncul
+--------------------------
+- Pastikan aplikasi benar-benar dijalankan melalui Apache XAMPP (http://localhost/...),
+  bukan PHP server lain, IIS, atau server berbeda.
+- Pastikan file httpd.conf yang diedit adalah konfigurasi Apache yang sedang aktif.
+- Pastikan mod_env aktif dan Apache sudah di-restart (bukan hanya browser).
+- Jika PHP dijalankan lewat FastCGI/PHP-FPM, SetEnv mungkin tidak diteruskan ke proses PHP;
+  konfigurasi harus dilakukan pada lingkungan FastCGI yang benar. Instalasi XAMPP standar
+  Windows biasanya menggunakan modul PHP Apache.
+- Jangan menaruh secret ke .htaccess sebagai jalan pintas. Gunakan konfigurasi server.
+
+PENTING — KUNCI DAN DATA YANG SUDAH ADA
+---------------------------------------
+- ERP_KYC_KEY harus tetap sama untuk dapat mendekripsi NIK yang sudah tersimpan.
+- ERP_KYC_PEPPER harus tetap sama agar hash/pencocokan duplikat NIK konsisten.
+- Jangan membuat secret baru setiap kali Apache restart. Buat sekali, simpan aman,
+  lalu gunakan nilai yang sama. Penggantian memerlukan prosedur rotasi/migrasi data.
+- Buat backup database dan folder private_uploads secara terenkripsi dan batasi aksesnya.
+- Jangan pernah mengirim isi secret kepada siapa pun, termasuk dukungan teknis.
+
+Verifikasi aman
+---------------
+Setelah restart, pesan konfigurasi hilang ketika proses simpan KTP mencapai fungsi
+KYC. Jika masih gagal, kirim teks pesan error terbaru dan konfirmasi apakah Apache
+berhasil restart — jangan kirim nilai secret.

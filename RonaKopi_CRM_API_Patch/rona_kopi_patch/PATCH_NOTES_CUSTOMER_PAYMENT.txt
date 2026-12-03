@@ -1,0 +1,39 @@
+PATCH TAHAP 1 - INTEGRASI PEMBAYARAN PELANGGAN
+
+Basis: RonaKopi_CRM_API_Patch(5).zip
+
+File yang diubah:
+- RonaKopi_CRM_API_Patch/rona_kopi_patch/api.php
+
+Perubahan:
+1. Memuat api_accounting.php dari direktori induk menggunakan:
+   require_once __DIR__ . '/../api_accounting.php';
+2. Untuk action pay_invoice saja, memanggil acct_route($pdo, $action, $reqData, $sessionUser ?? null)
+   sebelum switch utama.
+3. Handler acct_pay_invoice yang sudah tersedia di api_accounting.php menggunakan
+   sp_register_payment_v2 dengan enam parameter IN dan satu parameter OUT.
+
+File yang tidak diubah:
+- RonaKopi_CRM_API_Patch/api_accounting.php
+- Semua file SQL/database
+- Semua file frontend dan data historis
+
+Batas patch:
+- Hanya action pay_invoice yang dialihkan pada tahap ini.
+- Action Accounting lain dan pay_vendor_bill belum diaktifkan melalui router ini.
+- Tidak ada SQL, migration, UPDATE, INSERT, atau perubahan data historis yang dijalankan.
+
+Validasi:
+- php -l api.php: lulus.
+- php -l api_accounting.php: lulus.
+- Belum dilakukan uji transaksi langsung terhadap database/server ERP.
+
+Pemasangan:
+1. Backup file api.php yang sedang aktif.
+2. Ekstrak ZIP patch.
+3. Ganti file api.php aktif dengan file pada path yang sama di ZIP.
+4. Pastikan api_accounting.php berada satu tingkat di atas folder rona_kopi_patch,
+   sesuai struktur ZIP.
+5. Jangan jalankan skrip SQL untuk patch tahap ini.
+6. Lakukan pengujian pembayaran menggunakan invoice uji yang masih memiliki saldo.
+   Jangan gunakan invoice historis yang sudah Paid.

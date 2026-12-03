@@ -1,0 +1,19 @@
+CHECKLIST PENGUJIAN STAGING
+===========================
+[ ] SO di bawah HPP menghasilkan FA2 Pending dan tidak membuat SO.
+[ ] PO di luar toleransi harga menghasilkan FA2 Pending dan tidak membuat PO.
+[ ] Reject FA2 tidak membuat SO/PO.
+[ ] Approve SO menghasilkan satu SO, satu set SO lines, reservasi stok dan stock_moves.
+[ ] Approve PO menghasilkan satu PO.
+[ ] Hash payload atau snapshot mismatch menggagalkan eksekusi.
+[ ] Harga/HPP master berubah setelah approval menggagalkan eksekusi.
+[ ] Stok tidak cukup saat eksekusi menggagalkan SO tanpa reservasi parsial.
+[ ] Credit limit terlampaui menggagalkan SO.
+[ ] Pengulangan approval tidak membuat dokumen duplikat.
+[ ] Tiga kegagalan otomatis mengubah status menjadi Manual Intervention Required.
+[ ] Resolve memerlukan catatan 20-1.000 karakter.
+[ ] Retry manual hanya bisa setelah Resolved - Ready to Retry.
+[ ] Maksimal tiga retry manual.
+[ ] Execution log tidak di-update atau dihapus.
+[ ] OTP pembayaran pelanggan tetap berfungsi.
+[ ] Tidak ada Security PIN / Finance OTP pada jalur SO/PO.
